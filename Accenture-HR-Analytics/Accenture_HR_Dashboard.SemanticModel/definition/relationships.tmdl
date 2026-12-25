@@ -1,0 +1,44 @@
+relationship 10fed65f-ecd6-466c-a261-0d821754b64b
+	fromColumn: DimEmployee.DepartmentID
+	toColumn: DimDepartment.DepartmentID
+
+relationship a928865e-5d42-4ed5-9737-9081cc04896e
+	fromColumn: DimEmployee.LocationID
+	toColumn: DimLocation.LocationID
+
+relationship 3eac5f38-bd79-4294-9d50-1388ea5dba9c
+	fromColumn: DimEmployee.JobLevelID
+	toColumn: DimJobLevel.JobLevelID
+
+relationship 0e2b4032-605c-465b-a52d-4a4982786000
+	fromColumn: FactWorkforce.EmployeeID
+	toColumn: DimEmployee.EmployeeID
+
+relationship 82dc1450-8b06-40c8-943e-913a5d780b00
+	fromColumn: FactAttrition.EmployeeID
+	toColumn: DimEmployee.EmployeeID
+
+relationship 77f0a2bb-1986-4fb6-a314-5e5b2ea86998
+	fromColumn: FactCompensation.EmployeeID
+	toColumn: DimEmployee.EmployeeID
+
+relationship 48ac438d-2fd2-47dc-9968-9467e9e1c132
+	fromColumn: FactPerformance.EmployeeID
+	toColumn: DimEmployee.EmployeeID
+
+relationship 3a0196b9-2773-4617-9050-16183f6d6b83
+	fromColumn: FactTraining.EmployeeID
+	toColumn: DimEmployee.EmployeeID
+
+relationship 191e8317-0b4a-4626-8483-4d27bc96e053
+	fromColumn: FactRecruitment.DateKey
+	toColumn: DimDate.DateKey
+
+relationship 3cae74c5-9ca3-48ea-8f89-b50fe7b2bfb8
+	fromColumn: FactRecruitment.DepartmentID
+	toColumn: DimDepartment.DepartmentID
+
+relationship 0fa9724a-5553-47d5-93a4-0f77761cfc9d
+	fromColumn: FactRecruitment.LocationID
+	toColumn: DimLocation.LocationID
+

@@ -1,0 +1,66 @@
+table Date_Table
+	lineageTag: 66666666-6666-4666-8666-666666660001
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd-MMM-yyyy
+		lineageTag: 66666666-6666-4666-8666-666666660002
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 66666666-6666-4666-8666-666666660003
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column Month_Num
+		dataType: int64
+		formatString: 0
+		lineageTag: 66666666-6666-4666-8666-666666660004
+		summarizeBy: none
+		sourceColumn: [Month_Num]
+
+	column Month_Name
+		dataType: string
+		lineageTag: 66666666-6666-4666-8666-666666660005
+		summarizeBy: none
+		sourceColumn: [Month_Name]
+		sortByColumn: Month_Num
+
+	column Month_Year
+		dataType: string
+		lineageTag: 66666666-6666-4666-8666-666666660006
+		summarizeBy: none
+		sourceColumn: [Month_Year]
+		sortByColumn: Month_Year_Sort
+
+	column Month_Year_Sort
+		dataType: int64
+		isHidden
+		lineageTag: 66666666-6666-4666-8666-666666660007
+		summarizeBy: none
+		sourceColumn: [Month_Year_Sort]
+
+	column Quarter
+		dataType: string
+		lineageTag: 66666666-6666-4666-8666-666666660008
+		summarizeBy: none
+		sourceColumn: [Quarter]
+
+	partition Date_Table = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    CALENDAR(MIN(Orders[Order_Date]), MAX(Orders[Order_Date])),
+				    "Year", YEAR([Date]),
+				    "Month_Num", MONTH([Date]),
+				    "Month_Name", FORMAT([Date], "MMM"),
+				    "Month_Year", FORMAT([Date], "MMM-yyyy"),
+				    "Month_Year_Sort", YEAR([Date]) * 100 + MONTH([Date]),
+				    "Quarter", "Q" & FORMAT([Date], "Q")
+				)
+

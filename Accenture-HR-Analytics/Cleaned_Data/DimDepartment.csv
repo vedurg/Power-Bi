@@ -1,0 +1,16 @@
+DepartmentID,DepartmentName,BusinessUnit
+1,Technology,Technology
+2,Consulting,Strategy & Consulting
+3,Operations,Technology
+4,Strategy,Strategy & Consulting
+5,Finance,Support Functions
+6,HR,Support Functions
+7,Marketing,Support Functions
+8,Data Science,Technology
+9,Cloud,Technology
+10,Cyber Security,Technology
+11,SAP,Technology
+12,AI & ML,Technology
+13,Legal,Support Functions
+14,Analytics,Strategy & Consulting
+15,PMO,Strategy & Consulting

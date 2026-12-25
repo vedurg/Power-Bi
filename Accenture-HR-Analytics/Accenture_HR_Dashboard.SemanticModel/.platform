@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Accenture_HR_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "30a3d1f0-7fbb-4797-a8a8-19b27a4aa917"
+  }
+}

@@ -1,0 +1,66 @@
+table FactRecruitment
+	lineageTag: 0245aa6e-03d6-4cfe-ac8d-2ba7aacc5f40
+
+	column CandidateID
+		dataType: string
+		lineageTag: d4bbd1d8-7a7e-4205-8c25-d45a8560d8fd
+		summarizeBy: none
+		sourceColumn: CandidateID
+
+	column EmployeeID
+		dataType: string
+		isHidden
+		lineageTag: e3fcc149-e579-431d-8a15-91daf7836c67
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 4606ec36-6906-4edc-a42b-4279640071c7
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column DepartmentID
+		dataType: int64
+		isHidden
+		lineageTag: 77d3a73f-16e1-487b-bdfa-a8186c60f3dd
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+	column LocationID
+		dataType: int64
+		isHidden
+		lineageTag: 85bcdfa1-df97-4b97-b13c-5713ca6f83aa
+		summarizeBy: none
+		sourceColumn: LocationID
+
+	column Source
+		dataType: string
+		lineageTag: 76608d49-2ab8-4a8e-84e7-8588ea3de127
+		summarizeBy: none
+		sourceColumn: Source
+
+	column Stage
+		dataType: string
+		lineageTag: 7a154ef1-d711-43bb-a204-21547836286c
+		summarizeBy: none
+		sourceColumn: Stage
+		sortByColumn: StageOrder
+
+	column StageOrder
+		dataType: int64
+		isHidden
+		lineageTag: ac5c67bf-e917-462c-87ee-c583f38daf22
+		summarizeBy: none
+		sourceColumn: StageOrder
+
+	partition FactRecruitment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactRecruitment.csv"), [Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"CandidateID", type text}, {"EmployeeID", type text}, {"DateKey", Int64.Type}, {"DepartmentID", Int64.Type}, {"LocationID", Int64.Type}, {"Source", type text}, {"Stage", type text}, {"StageOrder", Int64.Type}})
+				in
+				    Typed

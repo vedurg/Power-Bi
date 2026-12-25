@@ -1,0 +1,183 @@
+table Orders
+	lineageTag: 33333333-3333-4333-8333-333333330001
+
+	column Order_ID
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333330002
+		summarizeBy: none
+		sourceColumn: Order_ID
+
+	column SKU
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333330003
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Brand_Name
+		dataType: string
+		isHidden
+		lineageTag: 33333333-3333-4333-8333-333333330004
+		summarizeBy: none
+		sourceColumn: Brand_Name
+
+	column Product_Name
+		dataType: string
+		isHidden
+		lineageTag: 33333333-3333-4333-8333-333333330005
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+	column Category
+		dataType: string
+		isHidden
+		lineageTag: 33333333-3333-4333-8333-333333330006
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Gender
+		dataType: string
+		isHidden
+		lineageTag: 33333333-3333-4333-8333-333333330007
+		summarizeBy: none
+		sourceColumn: Gender
+
+	column Order_Date
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 33333333-3333-4333-8333-333333330008
+		summarizeBy: none
+		sourceColumn: Order_Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Delivered_Date
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 33333333-3333-4333-8333-333333330009
+		summarizeBy: none
+		sourceColumn: Delivered_Date
+
+		variation Variation
+			isDefault
+			relationship: 5de3f763-f289-4046-b94f-98a3a3422b85
+			defaultHierarchy: LocalDateTable_934e9fd4-7774-45ba-97db-ca82acf5546e.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Delivery_Days
+		dataType: int64
+		formatString: 0
+		lineageTag: 33333333-3333-4333-8333-333333330010
+		summarizeBy: sum
+		sourceColumn: Delivery_Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333330011
+		summarizeBy: none
+		sourceColumn: City
+
+	column City_Tier
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333330012
+		summarizeBy: none
+		sourceColumn: City_Tier
+
+	column Order_Status
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333330013
+		summarizeBy: none
+		sourceColumn: Order_Status
+
+	column Return_Flag
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333330014
+		summarizeBy: none
+		sourceColumn: Return_Flag
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 33333333-3333-4333-8333-333333330015
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column Selling_Price
+		dataType: double
+		formatString: ₹ #,##,##0.00
+		lineageTag: 33333333-3333-4333-8333-333333330016
+		summarizeBy: sum
+		sourceColumn: Selling_Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gross_Merchandise_Value
+		dataType: double
+		formatString: ₹ #,##,##0.00
+		lineageTag: 33333333-3333-4333-8333-333333330017
+		summarizeBy: sum
+		sourceColumn: Gross_Merchandise_Value
+
+	column Discount
+		dataType: double
+		formatString: ₹ #,##,##0.00
+		lineageTag: 33333333-3333-4333-8333-333333330018
+		summarizeBy: sum
+		sourceColumn: Discount
+
+	column Net_Revenue
+		dataType: double
+		formatString: ₹ #,##,##0.00
+		lineageTag: 33333333-3333-4333-8333-333333330019
+		summarizeBy: sum
+		sourceColumn: Net_Revenue
+
+	column Payment_Mode
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333330020
+		summarizeBy: none
+		sourceColumn: Payment_Mode
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DatabasePath & "\myntra_orders_master.csv"), [Delimiter=",", Columns=18, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    CleanBrand = Table.TransformColumns(PromotedHeaders, {
+				        {"Brand_Name", each let t = Text.Trim(_), l = Text.Lower(t) in
+				            if l = "nike" then "Nike"
+				            else if l = "hrx" then "HRX"
+				            else if l = "h&m" then "H&M"
+				            else if l = "zara" then "Zara"
+				            else if l = "us polo" then "US Polo"
+				            else if l = "campus" then "Campus"
+				            else if l = "puma" then "Puma"
+				            else if l = "adidas" then "Adidas"
+				            else if l = "roadster" then "Roadster"
+				            else if l = "levis" then "Levis"
+				            else Text.Proper(t), type text},
+				        {"Category", Text.Trim, type text},
+				        {"City_Tier", Text.Trim, type text},
+				        {"Order_Status", Text.Trim, type text}
+				    }),
+				    ParseMixedOrderDate = Table.TransformColumns(CleanBrand, {
+				        {"Order_Date", each let s = Text.Trim(_) in
+				            if Text.Contains(s, "/") then Date.FromText(s, [Format="MM/dd/yyyy", Culture="en-US"])
+				            else if Text.PositionOf(s, "-") = 4 then Date.FromText(s, [Format="yyyy-MM-dd", Culture="en-US"])
+				            else Date.FromText(s, [Format="dd-MM-yyyy", Culture="en-US"]), type date},
+				        {"Delivered_Date", each Date.FromText(Text.Trim(_), [Format="yyyy-MM-dd", Culture="en-US"]), type date}
+				    }),
+				    TypedColumns = Table.TransformColumnTypes(ParseMixedOrderDate, {
+				        {"Order_ID", type text}, {"SKU", type text}, {"Product_Name", type text},
+				        {"Gender", type text}, {"City", type text}, {"Return_Flag", type text},
+				        {"Quantity", Int64.Type}, {"Selling_Price", type number},
+				        {"Gross_Merchandise_Value", type number}, {"Discount", type number},
+				        {"Net_Revenue", type number}, {"Payment_Mode", type text}
+				    }),
+				    AddDeliveryDays = Table.AddColumn(TypedColumns, "Delivery_Days", each Duration.Days([Delivered_Date] - [Order_Date]), Int64.Type)
+				in
+				    AddDeliveryDays
+

@@ -1,0 +1,153 @@
+// ============================================================================
+// HDFC Bank Analytics Dashboard - DAX Measures Reference
+// Dataset: C:\POWER BI\Pr_3\Dataset (7 CSV tables, Star Schema)
+// ============================================================================
+
+// --- FactTransactions Measures ---
+Total Deposits (₹ Cr) =
+DIVIDE(
+    CALCULATE(
+        SUM(FactTransactions[Amount]),
+        FactTransactions[TransactionType] = "Deposit",
+        DimProduct[ProductGroup] = "Deposit Product"
+    ),
+    10000000
+)
+
+Total Deposit Targets (₹ Cr) =
+DIVIDE(SUM(BranchDepositTargets[DepositTarget]), 10000000)
+
+Target Achievement % =
+DIVIDE([Total Deposits (₹ Cr)], [Total Deposit Targets (₹ Cr)], 0)
+
+Deposit Variance (₹ Cr) =
+[Total Deposits (₹ Cr)] - [Total Deposit Targets (₹ Cr)]
+
+Deposit Growth % =
+VAR CurrentDeposits = [Total Deposits (₹ Cr)]
+VAR PreviousYearDeposits =
+    CALCULATE(
+        [Total Deposits (₹ Cr)],
+        DATEADD('DimDate'[Date], -1, YEAR),
+        REMOVEFILTERS('DimDate'[FinancialYear])
+    )
+RETURN
+    DIVIDE(CurrentDeposits - PreviousYearDeposits, PreviousYearDeposits, 0)
+
+Product Deposit Total =
+[Total Deposits (₹ Cr)]
+
+Insight 1 - Achievement =
+VAR Achievement = [Target Achievement %]
+RETURN
+IF(
+    Achievement >= 1,
+    "Total deposits have exceeded the target by " & FORMAT(Achievement, "0.0%"),
+    "Total deposits are below the target. Achievement: " & FORMAT(Achievement, "0.0%")
+)
+
+Insight 2 - Top Product =
+VAR ProductTable =
+    ADDCOLUMNS(
+        FILTER(VALUES(DimProduct[ProductName]), NOT ISBLANK(DimProduct[ProductName])),
+        "DepositValue", [Total Deposits (₹ Cr)]
+    )
+VAR TopProduct = TOPN(1, ProductTable, [DepositValue], DESC)
+VAR ProductName = MAXX(TopProduct, DimProduct[ProductName])
+RETURN "Highest deposit product: " & ProductName
+
+Insight 3 - Top Region =
+VAR RegionTable =
+    ADDCOLUMNS(VALUES(DimBranch[Region]), "DepositValue", [Total Deposits (₹ Cr)])
+VAR TopRegion = TOPN(1, RegionTable, [DepositValue], DESC)
+VAR RegionName = MAXX(TopRegion, DimBranch[Region])
+RETURN "Top deposit region: " & RegionName
+
+Insight 4 - Top Branch =
+VAR BranchTable =
+    ADDCOLUMNS(VALUES(DimBranch[BranchName]), "DepositValue", [Total Deposits (₹ Cr)])
+VAR TopBranch = TOPN(1, BranchTable, [DepositValue], DESC)
+VAR BranchName = MAXX(TopBranch, DimBranch[BranchName])
+RETURN "Highest deposit branch: " & BranchName
+
+// --- FactLoanRepayments Measures ---
+EMI Collection (₹ Cr) =
+DIVIDE(SUM(FactLoanRepayments[EMIAmount]), 10000000)
+
+Active Loans =
+COUNTROWS(
+    FILTER(
+        VALUES(FactLoanRepayments[AccountID]),
+        CALCULATE(MAX(FactLoanRepayments[OutstandingBalance])) > 0
+    )
+)
+
+Total Loan Book (₹ Cr) =
+VAR CutoffKey = MAX(DimDate[DateKey])
+VAR AccountProducts =
+    CALCULATETABLE(
+        SUMMARIZE(FactLoanRepayments, FactLoanRepayments[AccountID], FactLoanRepayments[ProductCode]),
+        REMOVEFILTERS(DimDate)
+    )
+VAR TotalBalance =
+    SUMX(
+        AccountProducts,
+        VAR ThisAccount = [AccountID]
+        VAR ThisProduct = [ProductCode]
+        VAR LastDateKey =
+            CALCULATE(
+                MAX(FactLoanRepayments[DateKey]),
+                REMOVEFILTERS(DimDate),
+                FactLoanRepayments[AccountID] = ThisAccount,
+                FactLoanRepayments[ProductCode] = ThisProduct,
+                FactLoanRepayments[DateKey] <= CutoffKey
+            )
+        RETURN
+            CALCULATE(
+                MAX(FactLoanRepayments[OutstandingBalance]),
+                REMOVEFILTERS(DimDate),
+                FactLoanRepayments[AccountID] = ThisAccount,
+                FactLoanRepayments[ProductCode] = ThisProduct,
+                FactLoanRepayments[DateKey] = LastDateKey
+            )
+    )
+RETURN DIVIDE(TotalBalance, 10000000)
+
+Loan Positions =
+VAR CutoffKey = MAX(DimDate[DateKey])
+VAR AccountProducts =
+    CALCULATETABLE(
+        SUMMARIZE(FactLoanRepayments, FactLoanRepayments[AccountID], FactLoanRepayments[ProductCode]),
+        REMOVEFILTERS(DimDate)
+    )
+VAR Snapshot =
+    ADDCOLUMNS(
+        AccountProducts,
+        "LatestBalance",
+        VAR ThisAccount = [AccountID]
+        VAR ThisProduct = [ProductCode]
+        VAR LastDateKey =
+            CALCULATE(
+                MAX(FactLoanRepayments[DateKey]),
+                REMOVEFILTERS(DimDate),
+                FactLoanRepayments[AccountID] = ThisAccount,
+                FactLoanRepayments[ProductCode] = ThisProduct,
+                FactLoanRepayments[DateKey] <= CutoffKey
+            )
+        RETURN
+            CALCULATE(
+                MAX(FactLoanRepayments[OutstandingBalance]),
+                REMOVEFILTERS(DimDate),
+                FactLoanRepayments[AccountID] = ThisAccount,
+                FactLoanRepayments[ProductCode] = ThisProduct,
+                FactLoanRepayments[DateKey] = LastDateKey
+            )
+    )
+RETURN COUNTROWS(FILTER(Snapshot, [LatestBalance] > 0))
+
+Average Outstanding per Position (₹) =
+DIVIDE([Total Loan Book (₹ Cr)] * 10000000, [Loan Positions])
+
+// --- BranchDepositTargets Measure ---
+Monthly Deposit Target (₹ Cr) =
+DIVIDE(SUM(BranchDepositTargets[DepositTarget]), 10000000)

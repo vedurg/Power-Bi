@@ -1,0 +1,65 @@
+table FactAttrition
+	lineageTag: ac87a88f-8571-4738-9578-249ddbed8111
+
+	column EmployeeID
+		dataType: string
+		lineageTag: c6abab8a-39b9-4600-a86f-c91e56c3878f
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+	column EmployeeName
+		dataType: string
+		isHidden
+		lineageTag: 0daa2198-67ca-443e-8975-6294950c7d00
+		summarizeBy: none
+		sourceColumn: EmployeeName
+
+	column Gender
+		dataType: string
+		isHidden
+		lineageTag: a49c7665-f326-4e8c-95ac-48487e883e6c
+		summarizeBy: none
+		sourceColumn: Gender
+
+	column DepartmentID
+		dataType: int64
+		isHidden
+		lineageTag: 8eaa750f-76eb-4c4b-8a1a-00fafad72ff1
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+	column LocationID
+		dataType: int64
+		isHidden
+		lineageTag: 91e0cbaf-87bd-49d2-9292-61aaf0230035
+		summarizeBy: none
+		sourceColumn: LocationID
+
+	column JobLevelID
+		dataType: int64
+		isHidden
+		lineageTag: 2b337318-f02f-49a0-87c0-c8da2e225c75
+		summarizeBy: none
+		sourceColumn: JobLevelID
+
+	column AttritionReason
+		dataType: string
+		lineageTag: ba487bbd-101b-497d-b1a2-540795529f7f
+		summarizeBy: none
+		sourceColumn: AttritionReason
+
+	column ShortReason
+		dataType: string
+		lineageTag: 7dd138c6-6b15-4a76-94d8-661faeecbfd8
+		summarizeBy: none
+		sourceColumn: ShortReason
+
+	partition FactAttrition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactAttrition.csv"), [Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"EmployeeID", type text}, {"EmployeeName", type text}, {"Gender", type text}, {"DepartmentID", Int64.Type}, {"LocationID", Int64.Type}, {"JobLevelID", Int64.Type}, {"AttritionReason", type text}, {"ShortReason", type text}})
+				in
+				    Typed

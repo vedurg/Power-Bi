@@ -1,0 +1,45 @@
+{
+  "name": "AccenturePurpleTheme",
+  "dataColors": [
+    "#5B1FA8",
+    "#B79AE6",
+    "#0A8F9E",
+    "#E07B1A",
+    "#D6336C",
+    "#2F9E44",
+    "#1971C2",
+    "#9C36B5",
+    "#F08C00",
+    "#364FC7",
+    "#C2255C",
+    "#087F5B",
+    "#E8590C",
+    "#5F3DC4",
+    "#868E96"
+  ],
+  "background": "#F1EEF7",
+  "foreground": "#1B1033",
+  "tableAccent": "#4A148C",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 24,
+      "color": "#4A148C"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#5B1FA8"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1B1033"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#3B2D5E"
+    }
+  }
+}

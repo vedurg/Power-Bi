@@ -1,0 +1,4 @@
+expression DataFolder = "C:\Users\ASUS\Desktop\Accenture_India_HR_Analytics_Dashboard\Cleaned_Data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 87c8560e-6076-4188-92bf-8a0db84c312c
+
+	annotation PBI_ResultType = Text

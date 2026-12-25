@@ -1,0 +1,341 @@
+table _Measures
+	lineageTag: 81bfeafa-d41c-45c2-98d6-add6ead5537d
+
+	measure 'Total Employees' =
+			COUNTROWS(DimEmployee)
+		formatString: #,##0
+		lineageTag: 45cf2815-5086-42ae-b99f-c9a5671ab1c1
+
+	measure 'Active Employees' =
+			CALCULATE(COUNTROWS(FactWorkforce), FactWorkforce[IsActive] = 1)
+		formatString: #,##0
+		lineageTag: 722331a4-9e00-4e3f-b813-39c600ef9376
+
+	measure 'Active %' =
+			DIVIDE([Active Employees], [Total Employees])
+		formatString: 0.0%
+		lineageTag: d65dc72a-3166-4cfe-b165-ce9214ad7ca3
+
+	measure '% of Total Employees' =
+			DIVIDE([Total Employees], CALCULATE([Total Employees], ALLSELECTED(DimEmployee), ALLSELECTED(DimDepartment), ALLSELECTED(DimLocation), ALLSELECTED(DimJobLevel)))
+		formatString: 0.0%
+		lineageTag: b2725115-c878-4ddb-927a-04253fa311bd
+
+	measure 'Average Tenure (Years)' =
+			AVERAGE(FactWorkforce[TenureYears])
+		formatString: 0.0 "Years"
+		lineageTag: ece62200-e654-4ab6-89ce-8b721fa7f852
+
+	measure 'Average Experience (Years)' =
+			AVERAGE(FactWorkforce[YearsExperience])
+		formatString: 0.0
+		lineageTag: fc78e9cc-86ad-4c52-91db-35c9a017b63d
+
+	measure 'Male Employees' =
+			CALCULATE([Total Employees], DimEmployee[Gender] = "Male")
+		formatString: #,##0
+		lineageTag: dc64ec88-b1a8-4fd8-a5ba-b2b84115816f
+
+	measure 'Female Employees' =
+			CALCULATE([Total Employees], DimEmployee[Gender] = "Female")
+		formatString: #,##0
+		lineageTag: d28817fd-d834-4365-b68f-93f79901ad34
+
+	measure 'Female %' =
+			DIVIDE([Female Employees], [Total Employees])
+		formatString: 0.0%
+		lineageTag: 9464e841-5f59-480b-8844-a41dce547ce9
+
+	measure 'Gender Ratio' =
+			VAR M = ROUND(DIVIDE([Male Employees], [Total Employees]) * 100, 0)
+			VAR F = ROUND(DIVIDE([Female Employees], [Total Employees]) * 100, 0)
+			RETURN FORMAT(M, "0") & " : " & FORMAT(F, "0")
+		lineageTag: 85a6d717-c080-4210-95e9-104bed1ae4d0
+
+	measure 'Total Attritions' =
+			COUNTROWS(FactAttrition)
+		formatString: #,##0
+		lineageTag: ee1f9c58-699b-4f03-a0b6-596190e4b4a4
+
+	measure 'Attrition Rate %' =
+			DIVIDE([Total Attritions], [Total Employees])
+		formatString: 0.0%
+		lineageTag: 7543b9a7-27b1-4eba-8dae-70be2c5bf61b
+
+	measure 'Retention Rate %' =
+			1 - [Attrition Rate %]
+		formatString: 0.0%
+		lineageTag: fdfc73cd-eb78-4cf1-99f1-8f036df2bdaf
+
+	measure 'Avg Exit Tenure (Years)' =
+			CALCULATE(
+			    AVERAGE(FactWorkforce[TenureYears]),
+			    TREATAS(VALUES(FactAttrition[EmployeeID]), FactWorkforce[EmployeeID])
+			)
+		formatString: 0.0 "Years"
+		lineageTag: d77df77c-4de6-4750-9b5e-83057c4319e0
+
+	measure 'Avg Exit Tenure Num' =
+			CALCULATE(
+			    AVERAGE(FactWorkforce[TenureYears]),
+			    TREATAS(VALUES(FactAttrition[EmployeeID]), FactWorkforce[EmployeeID])
+			)
+		formatString: 0.0
+		lineageTag: 5378b84c-bb2b-466e-aca6-1a75dc5a465c
+
+	measure 'Total Payroll (₹)' =
+			SUM(FactCompensation[TotalCompensation])
+		formatString: ₹ #,##,##0
+		lineageTag: 9ea75bd0-2975-4661-9749-094c8075ad8e
+
+	measure 'Total Payroll (₹ Cr)' =
+			DIVIDE([Total Payroll (₹)], 10000000)
+		formatString: """₹ ""#,##0"" Cr"""
+		lineageTag: 5b638e07-1cc2-4a86-9adc-9dc5bc0a7d34
+
+	measure 'Payroll Cr Num' =
+			DIVIDE([Total Payroll (₹)], 10000000)
+		formatString: #,##0.0
+		lineageTag: 8b77592c-781d-4d80-87bd-62ba04f02d49
+
+	measure 'Average Salary (LPA)' =
+			AVERAGE(FactWorkforce[SalaryLPA])
+		formatString: ₹ 0.0
+		lineageTag: 428d2801-57cb-4767-ae85-785969bc0f3c
+
+	measure 'Avg Salary LPA Num' =
+			AVERAGE(FactWorkforce[SalaryLPA])
+		formatString: 0.0
+		lineageTag: 71378c96-d742-456c-828f-459e4e24574d
+
+	measure 'Median Salary (LPA)' =
+			MEDIAN(FactWorkforce[SalaryLPA])
+		formatString: ₹ 0.0
+		lineageTag: 3027d230-9fe9-49fe-b0b7-5dad4e2e2c25
+
+	measure 'Median Salary LPA Num' =
+			MEDIAN(FactWorkforce[SalaryLPA])
+		formatString: 0.0
+		lineageTag: b9ae38ad-ec19-4584-bf3d-a1f65c0f7748
+
+	measure 'Min Salary (LPA)' =
+			MIN(FactWorkforce[SalaryLPA])
+		formatString: 0.0
+		lineageTag: 73592167-4c93-426c-a535-57385ce39b2c
+
+	measure 'Max Salary (LPA)' =
+			MAX(FactWorkforce[SalaryLPA])
+		formatString: ₹ 0.0
+		lineageTag: 7f1e2d4e-7a78-438a-968d-b393a788f678
+
+	measure 'Max Salary LPA Num' =
+			MAX(FactWorkforce[SalaryLPA])
+		formatString: 0.0
+		lineageTag: 428385cb-ead3-4e67-af7d-bf06f0d00d8c
+
+	measure 'Male Avg Salary (LPA)' =
+			CALCULATE([Avg Salary LPA Num], DimEmployee[Gender] = "Male")
+		formatString: 0.0
+		lineageTag: 71b7f5ac-cf6b-4cb9-81d5-0e3814bd2971
+
+	measure 'Female Avg Salary (LPA)' =
+			CALCULATE([Avg Salary LPA Num], DimEmployee[Gender] = "Female")
+		formatString: 0.0
+		lineageTag: c7567e76-971c-41c2-8e38-4b29d3c547e9
+
+	measure 'Gender Pay Gap %' =
+			DIVIDE([Male Avg Salary (LPA)] - [Female Avg Salary (LPA)], [Male Avg Salary (LPA)])
+		formatString: 0.0%
+		lineageTag: 511d10c0-9d81-4fb2-897b-f90faa88914d
+
+	measure 'Avg Performance Rating' =
+			CALCULATE(AVERAGE(FactPerformance[PerformanceRating]), FactPerformance[IsLatestReview] = 1)
+		formatString: 0.0
+		lineageTag: d2c2f47a-299d-4418-8d7b-0a7109ce2161
+
+	measure 'Avg Rating Label' =
+			FORMAT([Avg Performance Rating], "0.0") & " / 5"
+		lineageTag: f34f7198-6716-4bd2-91d5-4f7f582a97bc
+
+	measure 'Total Promotions' =
+			CALCULATE(SUM(FactPerformance[PromotedFlag]), FactPerformance[IsLatestReview] = 1)
+		formatString: #,##0
+		lineageTag: 5866d26c-16b4-48ca-bee5-a324f23db616
+
+	measure 'Promotion Rate %' =
+			DIVIDE([Total Promotions], [Total Employees])
+		formatString: 0.0%
+		lineageTag: 41a10880-61c2-42f3-a485-917db4834a11
+
+	measure 'High Performers' =
+			CALCULATE(SUM(FactPerformance[HighPerformerFlag]), FactPerformance[IsLatestReview] = 1)
+		formatString: #,##0
+		lineageTag: 68d1b747-657d-4e6f-90dd-25f9cd773904
+
+	measure 'High Performer %' =
+			DIVIDE([High Performers], [Total Employees])
+		formatString: 0.0%
+		lineageTag: e32b5760-2ef4-4ce8-acd3-c2e0d8399cda
+
+	measure 'Total Courses' =
+			COUNTROWS(FactTraining)
+		formatString: #,##0
+		lineageTag: 274d43c2-cade-4f59-b4f4-6b72e35d667d
+
+	measure 'Completed Courses' =
+			CALCULATE(COUNTROWS(FactTraining), FactTraining[CompletedFlag] = 1)
+		formatString: #,##0
+		lineageTag: 5cef338b-3bf4-4049-ba71-82ffc136cc42
+
+	measure 'Training Completion %' =
+			DIVIDE([Completed Courses], [Total Courses])
+		formatString: 0.0%
+		lineageTag: c495369e-139a-4ea2-9ee5-e49f0670a2fd
+
+	measure 'Candidate Count' =
+			COUNTROWS(FactRecruitment)
+		formatString: #,##0
+		lineageTag: 27801bfd-1f65-458b-b9b2-071ac2004888
+
+	measure 'Applicants' =
+			CALCULATE(COUNTROWS(FactRecruitment), FactRecruitment[Stage] = "Applied")
+		formatString: #,##0
+		lineageTag: f2d82a7e-be93-4a86-81b6-ee39a3afb552
+
+	measure 'New Hires' =
+			CALCULATE(COUNTROWS(FactRecruitment), FactRecruitment[Stage] = "Joined")
+		formatString: #,##0
+		lineageTag: bed360b2-d771-49f4-96ea-5e1334019d04
+
+	measure 'Retained Hires' =
+			CALCULATE(COUNTROWS(FactRecruitment), FactRecruitment[Stage] = "Retained")
+		formatString: #,##0
+		lineageTag: 0a9ab678-fe63-4e7e-a38d-76f93837db7b
+
+	measure 'Hire to Retain Conversion %' =
+			DIVIDE([Retained Hires], [Applicants])
+		formatString: 0.0%
+		lineageTag: 3c5454f5-7350-497b-8dab-20dbe22b240f
+
+	measure 'Hiring Growth YoY %' =
+			VAR MaxYr = MAX(DimDate[Year])
+			VAR CurrHires = CALCULATE([New Hires], DimDate[Year] = MaxYr)
+			VAR PrevHires = CALCULATE([New Hires], DimDate[Year] = MaxYr - 1)
+			RETURN DIVIDE(CurrHires - PrevHires, PrevHires)
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: ed5ead0f-eb8d-41c7-8263-db297b7b4afc
+
+	measure 'Overall Avg Salary (LPA)' =
+			CALCULATE([Avg Salary LPA Num], ALLSELECTED(DimDepartment), ALLSELECTED(DimEmployee), ALLSELECTED(DimLocation), ALLSELECTED(DimJobLevel))
+		formatString: 0.0
+		lineageTag: 8ebd9092-a5ee-47cd-810d-6987b2e7edfb
+
+	measure 'Overall Attrition Rate %' =
+			CALCULATE([Attrition Rate %], ALLSELECTED(DimDepartment), ALLSELECTED(DimEmployee), ALLSELECTED(DimLocation), ALLSELECTED(DimJobLevel))
+		formatString: 0.0%
+		lineageTag: 79ddcfa9-1796-4823-9962-adf5d1ddc9d8
+
+	measure 'Department Health Score' =
+			VAR AttScore = 30 * MIN(1, MAX(0, 1 - DIVIDE([Attrition Rate %], 0.30)))
+			VAR SalScore = 15 * MIN(1, MAX(0, 0.5 + (DIVIDE([Avg Salary LPA Num], [Overall Avg Salary (LPA)]) - 1) * 5))
+			VAR RatScore = 25 * MIN(1, MAX(0, DIVIDE([Avg Performance Rating] - 1, 4)))
+			VAR ProScore = 15 * MIN(1, MAX(0, DIVIDE([Promotion Rate %], 0.15)))
+			VAR TrnScore = 15 * MIN(1, MAX(0, [Training Completion %]))
+			RETURN ROUND(AttScore + SalScore + RatScore + ProScore + TrnScore, 0)
+		formatString: 0
+		lineageTag: 69544a3e-fbfc-4294-9b6a-e2bf2c679dd8
+
+	measure 'Data As Of Label' =
+			"Data as on: " & FORMAT(CALCULATE(MAX(DimDate[Date]), ALL(DimDate)), "dd MMM yyyy")
+		lineageTag: 88897578-eede-4ab3-bfcc-263019fea774
+
+	measure 'Sublabel Hires' =
+			"Hires in period: " & FORMAT([New Hires], "#,##0")
+		lineageTag: 4d7f62c1-a2e4-4a77-882f-f6eeca3a848c
+
+	measure 'Sublabel Active' =
+			FORMAT([Active %], "0.0%") & " of total"
+		lineageTag: 62cd63f2-5e0b-4e8e-ae59-6c54c6544a10
+
+	measure 'Sublabel Exits' =
+			FORMAT([Total Attritions], "#,##0") & " exits"
+		lineageTag: 552bebfa-d93f-4013-bb5d-0a25031ab9f5
+
+	measure 'Sublabel Exp' =
+			"Avg experience " & FORMAT([Average Experience (Years)], "0.0") & " yrs"
+		lineageTag: 06b35dbe-931a-4a5e-b3f1-f16749b7b3f0
+
+	measure 'Sublabel Promoted' =
+			FORMAT([Total Promotions], "#,##0") & " promoted"
+		lineageTag: f0559154-aece-4568-ab70-a438a0367d9c
+
+	measure 'Sublabel HighPerf' =
+			FORMAT([High Performer %], "0.0%") & " of employees"
+		lineageTag: 49f83c55-ade1-42e8-ae17-d1fcf6fd0e29
+
+	measure 'Sublabel Training' =
+			FORMAT([Completed Courses], "#,##0") & " of " & FORMAT([Total Courses], "#,##0") & " courses"
+		lineageTag: b4f0c52b-6682-4f42-aab8-73cb5e490876
+
+	measure 'Overview Insights' =
+			VAR TopDept = TOPN(1, VALUES(DimDepartment[DepartmentName]), [Total Employees], DESC)
+			VAR TopDeptName = MAXX(TopDept, DimDepartment[DepartmentName])
+			VAR TopDeptEmp = CALCULATE([Total Employees], TopDept)
+			VAR TopDeptPct = DIVIDE(TopDeptEmp, [Total Employees])
+			VAR TopCity = MAXX(TOPN(1, VALUES(DimLocation[City]), [Total Employees], DESC), DimLocation[City])
+			VAR TopCityEmp = CALCULATE([Total Employees], TOPN(1, VALUES(DimLocation[City]), [Total Employees], DESC))
+			RETURN "• " & TopDeptName & " is the largest department with " & FORMAT(TopDeptEmp, "#,##0") & " employees (" & FORMAT(TopDeptPct, "0.0%") & ")." & UNICHAR(10) &
+			       "• " & TopCity & " has the biggest base (" & FORMAT(TopCityEmp, "#,##0") & " employees)." & UNICHAR(10) &
+			       "• Overall attrition is " & FORMAT([Attrition Rate %], "0.0%") & "; average tenure is " & FORMAT([Average Tenure (Years)], "0.0") & " years." & UNICHAR(10) &
+			       "• " & FORMAT([Female %], "0.0%") & " of the workforce is female."
+		lineageTag: 69e6b4f1-5bbf-406d-80c1-4d057074451f
+
+	measure 'Attrition Insights' =
+			VAR TopAttDept = MAXX(TOPN(1, VALUES(DimDepartment[DepartmentName]), [Total Attritions], DESC), DimDepartment[DepartmentName])
+			VAR TopAttCnt = CALCULATE([Total Attritions], TOPN(1, VALUES(DimDepartment[DepartmentName]), [Total Attritions], DESC))
+			VAR HighRateDept = MAXX(TOPN(1, VALUES(DimDepartment[DepartmentName]), [Attrition Rate %], DESC), DimDepartment[DepartmentName])
+			VAR HighRateVal = CALCULATE([Attrition Rate %], TOPN(1, VALUES(DimDepartment[DepartmentName]), [Attrition Rate %], DESC))
+			VAR TopRea = MAXX(TOPN(1, VALUES(FactAttrition[AttritionReason]), [Total Attritions], DESC), FactAttrition[AttritionReason])
+			VAR TopReaPct = DIVIDE(CALCULATE([Total Attritions], TOPN(1, VALUES(FactAttrition[AttritionReason]), [Total Attritions], DESC)), [Total Attritions])
+			RETURN "• Attrition rate is " & FORMAT([Attrition Rate %], "0.0%") & "; " & FORMAT([Total Attritions], "#,##0") & " employees have left." & UNICHAR(10) &
+			       "• " & TopAttDept & " has the most exits (" & FORMAT(TopAttCnt, "#,##0") & "); " & HighRateDept & " has the highest rate (" & FORMAT(HighRateVal, "0.0%") & ")." & UNICHAR(10) &
+			       "• Top exit reason: " & TopRea & " (" & FORMAT(TopReaPct, "0.0%") & " of exits)."
+		lineageTag: 2ee61c75-be6b-45ff-bc15-724ae48bb75f
+
+	measure 'Compensation Insights' =
+			VAR TopPayDept = MAXX(TOPN(1, VALUES(DimDepartment[DepartmentName]), [Avg Salary LPA Num], DESC), DimDepartment[DepartmentName])
+			VAR TopPayVal = CALCULATE([Avg Salary LPA Num], TOPN(1, VALUES(DimDepartment[DepartmentName]), [Avg Salary LPA Num], DESC))
+			VAR TopPayCity = MAXX(TOPN(1, VALUES(DimLocation[City]), [Avg Salary LPA Num], DESC), DimLocation[City])
+			RETURN "• Highest paying department: " & TopPayDept & " (₹ " & FORMAT(TopPayVal, "0.0") & " LPA average)." & UNICHAR(10) &
+			       "• Highest paying location: " & TopPayCity & "." & UNICHAR(10) &
+			       "• Gender pay gap (Male vs Female): " & FORMAT([Gender Pay Gap %], "0.0%") & "." & UNICHAR(10) &
+			       "• Median salary is ₹ " & FORMAT([Median Salary LPA Num], "0.0") & " LPA vs avg ₹ " & FORMAT([Avg Salary LPA Num], "0.0") & " LPA."
+		lineageTag: 1e45c1dd-2f33-4cd2-8409-e41a4491a342
+
+	measure 'Performance Insights' =
+			VAR TopProDept = MAXX(TOPN(1, VALUES(DimDepartment[DepartmentName]), [Promotion Rate %], DESC), DimDepartment[DepartmentName])
+			VAR TopProVal = CALCULATE([Promotion Rate %], TOPN(1, VALUES(DimDepartment[DepartmentName]), [Promotion Rate %], DESC))
+			VAR TopHpCity = MAXX(TOPN(1, VALUES(DimLocation[City]), [High Performers], DESC), DimLocation[City])
+			VAR TopHpVal = CALCULATE([High Performers], TOPN(1, VALUES(DimLocation[City]), [High Performers], DESC))
+			RETURN "• Average rating is " & FORMAT([Avg Performance Rating], "0.0") & " out of 5." & UNICHAR(10) &
+			       "• " & TopProDept & " has the highest promotion rate (" & FORMAT(TopProVal, "0.0%") & ")." & UNICHAR(10) &
+			       "• Training completion stands at " & FORMAT([Training Completion %], "0.0%") & "." & UNICHAR(10) &
+			       "• " & TopHpCity & " has the most high performers (" & FORMAT(TopHpVal, "#,##0") & ")."
+		lineageTag: 5b25156e-502c-4f70-b764-a6536678f208
+
+	measure 'Executive Insights' =
+			"• Headcount is " & FORMAT([Total Employees], "#,##0") & " with " & FORMAT([Attrition Rate %], "0.0%") & " attrition and " & FORMAT([Promotion Rate %], "0.0%") & " promotion rate." & UNICHAR(10) &
+			"• Hiring funnel: " & FORMAT([Applicants], "#,##0") & " applicants → " & FORMAT([New Hires], "#,##0") & " joined → " & FORMAT([Retained Hires], "#,##0") & " retained (" & FORMAT([Hire to Retain Conversion %], "0.0%") & " conversion)." & UNICHAR(10) &
+			"• Total workforce payroll: ₹ " & FORMAT([Payroll Cr Num], "#,##0") & " Cr; training completion " & FORMAT([Training Completion %], "0.0%") & "."
+		lineageTag: a7818700-8f06-4918-b508-d8c06f071168
+
+	column _Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 51a99a9f-75b2-429e-9b85-a3f463b7edd9
+		summarizeBy: none
+		sourceColumn: [_]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("_", 1)

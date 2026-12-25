@@ -1,0 +1,38 @@
+{
+  "name": "MyntraTheme",
+  "dataColors": [
+    "#0F62FE",
+    "#EE7611",
+    "#348B22",
+    "#6D1ED4",
+    "#007B7F",
+    "#C82829",
+    "#E91E63",
+    "#64748B"
+  ],
+  "background": "#F3F5F9",
+  "foreground": "#1E1B4B",
+  "tableAccent": "#5B12B4",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 26,
+      "color": "#1E1B4B"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E1B4B"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E1B4B"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#334155"
+    }
+  }
+}

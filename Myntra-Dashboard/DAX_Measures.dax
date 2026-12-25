@@ -1,0 +1,117 @@
+// ============================================================================
+// Myntra Sales & Product Analysis Dashboard - Complete DAX Measures
+// Table: _Measures
+// ============================================================================
+
+Total Orders = COUNTROWS(Orders)
+
+Total Transactions = COUNTROWS(Orders)
+
+Total Revenue = SUM(Orders[Net_Revenue])
+
+Total Revenue Cr = DIVIDE([Total Revenue], 10000000)
+
+Total GMV = SUM(Orders[Gross_Merchandise_Value])
+
+Total GMV Cr = DIVIDE(SUM(Orders[Gross_Merchandise_Value]), 10000000)
+
+Total Discount = SUM(Orders[Discount])
+
+Discount Rate % = DIVIDE([Total Discount], [Total GMV])
+
+Total Quantity Sold = SUM(Orders[Quantity])
+
+Average Selling Price = AVERAGE(Orders[Selling_Price])
+
+Average Order Value = DIVIDE([Total Revenue], [Total Orders])
+
+Return Rate % = DIVIDE(CALCULATE(COUNTROWS(Orders), Orders[Return_Flag] = "Yes"), [Total Orders])
+
+Average Delivery Days = AVERAGE(Orders[Delivery_Days])
+
+Total Products = DISTINCTCOUNT(Product_Catalog[SKU])
+
+Total Inventory Units = SUM(Size_Inventory[Inventory_Units])
+
+Average Web Rating = AVERAGE(Product_Catalog[Web_Rating])
+
+Total Review Count = SUM(Product_Catalog[Review_Count])
+
+Data As Of Label =
+"Data as of: " & FORMAT(CALCULATE(MAX(Orders[Order_Date]), ALL(Orders)), "dd-MMM-yyyy")
+
+Orders MoM Growth % =
+VAR MaxD = CALCULATE(MAX(Orders[Order_Date]), ALLSELECTED(Orders))
+VAR LatestFullEnd = IF(MaxD = EOMONTH(MaxD, 0), MaxD, EOMONTH(MaxD, -1))
+VAR LatestFullStart = DATE(YEAR(LatestFullEnd), MONTH(LatestFullEnd), 1)
+VAR PrevEnd = EOMONTH(LatestFullEnd, -1)
+VAR PrevStart = DATE(YEAR(PrevEnd), MONTH(PrevEnd), 1)
+VAR CurrOrders = CALCULATE([Total Orders], DATESBETWEEN(Date_Table[Date], LatestFullStart, LatestFullEnd))
+VAR PrevOrders = CALCULATE([Total Orders], DATESBETWEEN(Date_Table[Date], PrevStart, PrevEnd))
+RETURN
+DIVIDE(CurrOrders - PrevOrders, PrevOrders)
+
+Revenue MoM Growth % =
+VAR MaxD = CALCULATE(MAX(Orders[Order_Date]), ALLSELECTED(Orders))
+VAR LatestFullEnd = IF(MaxD = EOMONTH(MaxD, 0), MaxD, EOMONTH(MaxD, -1))
+VAR LatestFullStart = DATE(YEAR(LatestFullEnd), MONTH(LatestFullEnd), 1)
+VAR PrevEnd = EOMONTH(LatestFullEnd, -1)
+VAR PrevStart = DATE(YEAR(PrevEnd), MONTH(PrevEnd), 1)
+VAR CurrRev = CALCULATE([Total Revenue], DATESBETWEEN(Date_Table[Date], LatestFullStart, LatestFullEnd))
+VAR PrevRev = CALCULATE([Total Revenue], DATESBETWEEN(Date_Table[Date], PrevStart, PrevEnd))
+RETURN
+DIVIDE(CurrRev - PrevRev, PrevRev)
+
+Orders MoM Label =
+VAR MaxD = CALCULATE(MAX(Orders[Order_Date]), ALLSELECTED(Orders))
+VAR LatestFullEnd = IF(MaxD = EOMONTH(MaxD, 0), MaxD, EOMONTH(MaxD, -1))
+VAR LatestFullStart = DATE(YEAR(LatestFullEnd), MONTH(LatestFullEnd), 1)
+VAR PrevEnd = EOMONTH(LatestFullEnd, -1)
+VAR PrevStart = DATE(YEAR(PrevEnd), MONTH(PrevEnd), 1)
+VAR CurrOrders = CALCULATE([Total Orders], DATESBETWEEN(Date_Table[Date], LatestFullStart, LatestFullEnd))
+VAR PrevOrders = CALCULATE([Total Orders], DATESBETWEEN(Date_Table[Date], PrevStart, PrevEnd))
+VAR Pct = DIVIDE(CurrOrders - PrevOrders, PrevOrders)
+VAR Arrow = IF(Pct >= 0, "▲ ", "▼ ")
+RETURN
+IF(ISBLANK(PrevOrders), BLANK(), FORMAT(LatestFullEnd, "MMM-yyyy") & " vs " & FORMAT(PrevEnd, "MMM") & ": " & Arrow & FORMAT(ABS(Pct), "0.0%"))
+
+Revenue MoM Label =
+VAR MaxD = CALCULATE(MAX(Orders[Order_Date]), ALLSELECTED(Orders))
+VAR LatestFullEnd = IF(MaxD = EOMONTH(MaxD, 0), MaxD, EOMONTH(MaxD, -1))
+VAR LatestFullStart = DATE(YEAR(LatestFullEnd), MONTH(LatestFullEnd), 1)
+VAR PrevEnd = EOMONTH(LatestFullEnd, -1)
+VAR PrevStart = DATE(YEAR(PrevEnd), MONTH(PrevEnd), 1)
+VAR CurrRev = CALCULATE([Total Revenue], DATESBETWEEN(Date_Table[Date], LatestFullStart, LatestFullEnd))
+VAR PrevRev = CALCULATE([Total Revenue], DATESBETWEEN(Date_Table[Date], PrevStart, PrevEnd))
+VAR Pct = DIVIDE(CurrRev - PrevRev, PrevRev)
+VAR Arrow = IF(Pct >= 0, "▲ ", "▼ ")
+RETURN
+IF(ISBLANK(PrevRev), BLANK(), FORMAT(LatestFullEnd, "MMM-yyyy") & " vs " & FORMAT(PrevEnd, "MMM") & ": " & Arrow & FORMAT(ABS(Pct), "0.0%"))
+
+Top 10 Revenue =
+VAR CurrentRev = [Total Revenue]
+VAR RankVal =
+    RANKX(
+        ALLSELECTED(Product_Catalog[Product_Name], Product_Catalog[Brand_Name], Product_Catalog[Category]),
+        [Total Revenue],
+        ,
+        DESC,
+        Dense
+    )
+RETURN
+IF(RankVal <= 10 && NOT ISBLANK(CurrentRev), CurrentRev)
+
+Top 10 Orders =
+IF(NOT ISBLANK([Top 10 Revenue]), [Total Orders])
+
+Sparkline Orders =
+VAR MaxOrd = CALCULATE(MAX(Orders[Order_Date]), ALL(Orders))
+VAR CurMonthEnd = EOMONTH(MAX(Date_Table[Date]), 0)
+RETURN
+IF(CurMonthEnd <= MaxOrd, [Total Orders])
+
+Sparkline Revenue Cr =
+VAR MaxOrd = CALCULATE(MAX(Orders[Order_Date]), ALL(Orders))
+VAR CurMonthEnd = EOMONTH(MAX(Date_Table[Date]), 0)
+RETURN
+IF(CurMonthEnd <= MaxOrd, [Total Revenue Cr])

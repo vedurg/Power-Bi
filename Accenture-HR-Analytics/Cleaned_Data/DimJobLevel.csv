@@ -1,0 +1,11 @@
+JobLevelID,JobLevel,ShortJobLevel
+1,Intern,Intern
+2,Analyst,Analyst
+3,Senior Analyst,Sr Analyst
+4,Consultant,Consult.
+5,Senior Consultant,Sr Consult.
+6,Manager,Manager
+7,Senior Manager,Sr Manager
+8,Associate Director,Assoc Director
+9,Director,Director
+10,Partner,Partner

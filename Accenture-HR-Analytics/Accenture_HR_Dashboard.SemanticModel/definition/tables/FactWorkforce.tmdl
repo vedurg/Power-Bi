@@ -1,0 +1,81 @@
+table FactWorkforce
+	lineageTag: 35cd8fb4-9d31-41aa-a7e6-8691551b8327
+
+	column EmployeeID
+		dataType: string
+		lineageTag: b95a32da-5d8c-4ebd-b948-1fa1400bbaf1
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+	column CurrentSalary
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 01d7f81e-e401-43da-8be0-650dbc5913c0
+		summarizeBy: sum
+		sourceColumn: CurrentSalary
+
+	column TenureYears
+		dataType: double
+		formatString: 0.0
+		lineageTag: bb11f5c5-e46f-46e7-beb5-a8a3a74a48d0
+		summarizeBy: average
+		sourceColumn: TenureYears
+
+	column YearsExperience
+		dataType: double
+		formatString: 0.0
+		lineageTag: a251cd2d-2316-4663-b209-16f1323bdba3
+		summarizeBy: average
+		sourceColumn: YearsExperience
+
+	column IsActive
+		dataType: int64
+		formatString: 0
+		lineageTag: ec924683-de1b-46fd-858a-7c895fad5bf1
+		summarizeBy: sum
+		sourceColumn: IsActive
+
+	column SalaryLPA
+		dataType: double
+		formatString: 0.0
+		lineageTag: 6d294856-6bfc-4b27-92de-be0de8946f59
+		summarizeBy: average
+		sourceColumn: SalaryLPA
+
+	column SalaryBandOrder
+		dataType: int64
+		isHidden
+		lineageTag: 0449631f-939d-40e1-9751-de8c9211eb31
+		summarizeBy: none
+		sourceColumn: SalaryBandOrder
+
+	column SalaryBand
+		dataType: string
+		lineageTag: ab3a3d8f-1e9c-490e-8abe-3a73b6123631
+		summarizeBy: none
+		sourceColumn: SalaryBand
+		sortByColumn: SalaryBandOrder
+
+	column PerformanceRating
+		dataType: int64
+		formatString: 0
+		lineageTag: 6bd7b5f9-cc9c-45eb-b4cb-311cb28c9444
+		summarizeBy: none
+		sourceColumn: PerformanceRating
+
+	column LatestRatingLabel
+		dataType: string
+		lineageTag: 096b2aaa-8bd1-4759-a18e-5ff477157578
+		summarizeBy: none
+		sourceColumn: LatestRatingLabel
+		sortByColumn: PerformanceRating
+
+	partition FactWorkforce = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactWorkforce.csv"), [Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"EmployeeID", type text}, {"CurrentSalary", Int64.Type}, {"TenureYears", type number}, {"YearsExperience", type number}, {"IsActive", Int64.Type}, {"SalaryLPA", type number}, {"SalaryBandOrder", Int64.Type}, {"SalaryBand", type text}, {"PerformanceRating", Int64.Type}, {"LatestRatingLabel", type text}})
+				in
+				    Typed

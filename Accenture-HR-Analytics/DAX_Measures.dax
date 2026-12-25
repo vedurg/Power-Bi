@@ -1,0 +1,228 @@
+// =============================================================
+// Accenture India – HR Analytics Dashboard DAX Measures
+// =============================================================
+
+Total Employees =
+COUNTROWS(DimEmployee)
+
+Active Employees =
+CALCULATE(COUNTROWS(FactWorkforce), FactWorkforce[IsActive] = 1)
+
+Active % =
+DIVIDE([Active Employees], [Total Employees])
+
+% of Total Employees =
+DIVIDE([Total Employees], CALCULATE([Total Employees], ALLSELECTED(DimEmployee), ALLSELECTED(DimDepartment), ALLSELECTED(DimLocation), ALLSELECTED(DimJobLevel)))
+
+Average Tenure (Years) =
+AVERAGE(FactWorkforce[TenureYears])
+
+Average Experience (Years) =
+AVERAGE(FactWorkforce[YearsExperience])
+
+Male Employees =
+CALCULATE([Total Employees], DimEmployee[Gender] = "Male")
+
+Female Employees =
+CALCULATE([Total Employees], DimEmployee[Gender] = "Female")
+
+Female % =
+DIVIDE([Female Employees], [Total Employees])
+
+Gender Ratio =
+VAR M = ROUND(DIVIDE([Male Employees], [Total Employees]) * 100, 0)
+VAR F = ROUND(DIVIDE([Female Employees], [Total Employees]) * 100, 0)
+RETURN FORMAT(M, "0") & " : " & FORMAT(F, "0")
+
+Total Attritions =
+COUNTROWS(FactAttrition)
+
+Attrition Rate % =
+DIVIDE([Total Attritions], [Total Employees])
+
+Retention Rate % =
+1 - [Attrition Rate %]
+
+Avg Exit Tenure (Years) =
+CALCULATE(
+    AVERAGE(FactWorkforce[TenureYears]),
+    TREATAS(VALUES(FactAttrition[EmployeeID]), FactWorkforce[EmployeeID])
+)
+
+Avg Exit Tenure Num =
+CALCULATE(
+    AVERAGE(FactWorkforce[TenureYears]),
+    TREATAS(VALUES(FactAttrition[EmployeeID]), FactWorkforce[EmployeeID])
+)
+
+Total Payroll (₹) =
+SUM(FactCompensation[TotalCompensation])
+
+Total Payroll (₹ Cr) =
+DIVIDE([Total Payroll (₹)], 10000000)
+
+Payroll Cr Num =
+DIVIDE([Total Payroll (₹)], 10000000)
+
+Average Salary (LPA) =
+AVERAGE(FactWorkforce[SalaryLPA])
+
+Avg Salary LPA Num =
+AVERAGE(FactWorkforce[SalaryLPA])
+
+Median Salary (LPA) =
+MEDIAN(FactWorkforce[SalaryLPA])
+
+Median Salary LPA Num =
+MEDIAN(FactWorkforce[SalaryLPA])
+
+Min Salary (LPA) =
+MIN(FactWorkforce[SalaryLPA])
+
+Max Salary (LPA) =
+MAX(FactWorkforce[SalaryLPA])
+
+Max Salary LPA Num =
+MAX(FactWorkforce[SalaryLPA])
+
+Male Avg Salary (LPA) =
+CALCULATE([Avg Salary LPA Num], DimEmployee[Gender] = "Male")
+
+Female Avg Salary (LPA) =
+CALCULATE([Avg Salary LPA Num], DimEmployee[Gender] = "Female")
+
+Gender Pay Gap % =
+DIVIDE([Male Avg Salary (LPA)] - [Female Avg Salary (LPA)], [Male Avg Salary (LPA)])
+
+Avg Performance Rating =
+CALCULATE(AVERAGE(FactPerformance[PerformanceRating]), FactPerformance[IsLatestReview] = 1)
+
+Avg Rating Label =
+FORMAT([Avg Performance Rating], "0.0") & " / 5"
+
+Total Promotions =
+CALCULATE(SUM(FactPerformance[PromotedFlag]), FactPerformance[IsLatestReview] = 1)
+
+Promotion Rate % =
+DIVIDE([Total Promotions], [Total Employees])
+
+High Performers =
+CALCULATE(SUM(FactPerformance[HighPerformerFlag]), FactPerformance[IsLatestReview] = 1)
+
+High Performer % =
+DIVIDE([High Performers], [Total Employees])
+
+Total Courses =
+COUNTROWS(FactTraining)
+
+Completed Courses =
+CALCULATE(COUNTROWS(FactTraining), FactTraining[CompletedFlag] = 1)
+
+Training Completion % =
+DIVIDE([Completed Courses], [Total Courses])
+
+Candidate Count =
+COUNTROWS(FactRecruitment)
+
+Applicants =
+CALCULATE(COUNTROWS(FactRecruitment), FactRecruitment[Stage] = "Applied")
+
+New Hires =
+CALCULATE(COUNTROWS(FactRecruitment), FactRecruitment[Stage] = "Joined")
+
+Retained Hires =
+CALCULATE(COUNTROWS(FactRecruitment), FactRecruitment[Stage] = "Retained")
+
+Hire to Retain Conversion % =
+DIVIDE([Retained Hires], [Applicants])
+
+Hiring Growth YoY % =
+VAR MaxYr = MAX(DimDate[Year])
+VAR CurrHires = CALCULATE([New Hires], DimDate[Year] = MaxYr)
+VAR PrevHires = CALCULATE([New Hires], DimDate[Year] = MaxYr - 1)
+RETURN DIVIDE(CurrHires - PrevHires, PrevHires)
+
+Overall Avg Salary (LPA) =
+CALCULATE([Avg Salary LPA Num], ALLSELECTED(DimDepartment), ALLSELECTED(DimEmployee), ALLSELECTED(DimLocation), ALLSELECTED(DimJobLevel))
+
+Overall Attrition Rate % =
+CALCULATE([Attrition Rate %], ALLSELECTED(DimDepartment), ALLSELECTED(DimEmployee), ALLSELECTED(DimLocation), ALLSELECTED(DimJobLevel))
+
+Department Health Score =
+VAR AttScore = 30 * MIN(1, MAX(0, 1 - DIVIDE([Attrition Rate %], 0.30)))
+VAR SalScore = 15 * MIN(1, MAX(0, 0.5 + (DIVIDE([Avg Salary LPA Num], [Overall Avg Salary (LPA)]) - 1) * 5))
+VAR RatScore = 25 * MIN(1, MAX(0, DIVIDE([Avg Performance Rating] - 1, 4)))
+VAR ProScore = 15 * MIN(1, MAX(0, DIVIDE([Promotion Rate %], 0.15)))
+VAR TrnScore = 15 * MIN(1, MAX(0, [Training Completion %]))
+RETURN ROUND(AttScore + SalScore + RatScore + ProScore + TrnScore, 0)
+
+Data As Of Label =
+"Data as on: " & FORMAT(CALCULATE(MAX(DimDate[Date]), ALL(DimDate)), "dd MMM yyyy")
+
+Sublabel Hires =
+"Hires in period: " & FORMAT([New Hires], "#,##0")
+
+Sublabel Active =
+FORMAT([Active %], "0.0%") & " of total"
+
+Sublabel Exits =
+FORMAT([Total Attritions], "#,##0") & " exits"
+
+Sublabel Exp =
+"Avg experience " & FORMAT([Average Experience (Years)], "0.0") & " yrs"
+
+Sublabel Promoted =
+FORMAT([Total Promotions], "#,##0") & " promoted"
+
+Sublabel HighPerf =
+FORMAT([High Performer %], "0.0%") & " of employees"
+
+Sublabel Training =
+FORMAT([Completed Courses], "#,##0") & " of " & FORMAT([Total Courses], "#,##0") & " courses"
+
+Overview Insights =
+VAR TopDept = TOPN(1, VALUES(DimDepartment[DepartmentName]), [Total Employees], DESC)
+VAR TopDeptName = MAXX(TopDept, DimDepartment[DepartmentName])
+VAR TopDeptEmp = CALCULATE([Total Employees], TopDept)
+VAR TopDeptPct = DIVIDE(TopDeptEmp, [Total Employees])
+VAR TopCity = MAXX(TOPN(1, VALUES(DimLocation[City]), [Total Employees], DESC), DimLocation[City])
+VAR TopCityEmp = CALCULATE([Total Employees], TOPN(1, VALUES(DimLocation[City]), [Total Employees], DESC))
+RETURN "• " & TopDeptName & " is the largest department with " & FORMAT(TopDeptEmp, "#,##0") & " employees (" & FORMAT(TopDeptPct, "0.0%") & ")." & UNICHAR(10) &
+       "• " & TopCity & " has the biggest base (" & FORMAT(TopCityEmp, "#,##0") & " employees)." & UNICHAR(10) &
+       "• Overall attrition is " & FORMAT([Attrition Rate %], "0.0%") & "; average tenure is " & FORMAT([Average Tenure (Years)], "0.0") & " years." & UNICHAR(10) &
+       "• " & FORMAT([Female %], "0.0%") & " of the workforce is female."
+
+Attrition Insights =
+VAR TopAttDept = MAXX(TOPN(1, VALUES(DimDepartment[DepartmentName]), [Total Attritions], DESC), DimDepartment[DepartmentName])
+VAR TopAttCnt = CALCULATE([Total Attritions], TOPN(1, VALUES(DimDepartment[DepartmentName]), [Total Attritions], DESC))
+VAR HighRateDept = MAXX(TOPN(1, VALUES(DimDepartment[DepartmentName]), [Attrition Rate %], DESC), DimDepartment[DepartmentName])
+VAR HighRateVal = CALCULATE([Attrition Rate %], TOPN(1, VALUES(DimDepartment[DepartmentName]), [Attrition Rate %], DESC))
+VAR TopRea = MAXX(TOPN(1, VALUES(FactAttrition[AttritionReason]), [Total Attritions], DESC), FactAttrition[AttritionReason])
+VAR TopReaPct = DIVIDE(CALCULATE([Total Attritions], TOPN(1, VALUES(FactAttrition[AttritionReason]), [Total Attritions], DESC)), [Total Attritions])
+RETURN "• Attrition rate is " & FORMAT([Attrition Rate %], "0.0%") & "; " & FORMAT([Total Attritions], "#,##0") & " employees have left." & UNICHAR(10) &
+       "• " & TopAttDept & " has the most exits (" & FORMAT(TopAttCnt, "#,##0") & "); " & HighRateDept & " has the highest rate (" & FORMAT(HighRateVal, "0.0%") & ")." & UNICHAR(10) &
+       "• Top exit reason: " & TopRea & " (" & FORMAT(TopReaPct, "0.0%") & " of exits)."
+
+Compensation Insights =
+VAR TopPayDept = MAXX(TOPN(1, VALUES(DimDepartment[DepartmentName]), [Avg Salary LPA Num], DESC), DimDepartment[DepartmentName])
+VAR TopPayVal = CALCULATE([Avg Salary LPA Num], TOPN(1, VALUES(DimDepartment[DepartmentName]), [Avg Salary LPA Num], DESC))
+VAR TopPayCity = MAXX(TOPN(1, VALUES(DimLocation[City]), [Avg Salary LPA Num], DESC), DimLocation[City])
+RETURN "• Highest paying department: " & TopPayDept & " (₹ " & FORMAT(TopPayVal, "0.0") & " LPA average)." & UNICHAR(10) &
+       "• Highest paying location: " & TopPayCity & "." & UNICHAR(10) &
+       "• Gender pay gap (Male vs Female): " & FORMAT([Gender Pay Gap %], "0.0%") & "." & UNICHAR(10) &
+       "• Median salary is ₹ " & FORMAT([Median Salary LPA Num], "0.0") & " LPA vs avg ₹ " & FORMAT([Avg Salary LPA Num], "0.0") & " LPA."
+
+Performance Insights =
+VAR TopProDept = MAXX(TOPN(1, VALUES(DimDepartment[DepartmentName]), [Promotion Rate %], DESC), DimDepartment[DepartmentName])
+VAR TopProVal = CALCULATE([Promotion Rate %], TOPN(1, VALUES(DimDepartment[DepartmentName]), [Promotion Rate %], DESC))
+VAR TopHpCity = MAXX(TOPN(1, VALUES(DimLocation[City]), [High Performers], DESC), DimLocation[City])
+VAR TopHpVal = CALCULATE([High Performers], TOPN(1, VALUES(DimLocation[City]), [High Performers], DESC))
+RETURN "• Average rating is " & FORMAT([Avg Performance Rating], "0.0") & " out of 5." & UNICHAR(10) &
+       "• " & TopProDept & " has the highest promotion rate (" & FORMAT(TopProVal, "0.0%") & ")." & UNICHAR(10) &
+       "• Training completion stands at " & FORMAT([Training Completion %], "0.0%") & "." & UNICHAR(10) &
+       "• " & TopHpCity & " has the most high performers (" & FORMAT(TopHpVal, "#,##0") & ")."
+
+Executive Insights =
+"• Headcount is " & FORMAT([Total Employees], "#,##0") & " with " & FORMAT([Attrition Rate %], "0.0%") & " attrition and " & FORMAT([Promotion Rate %], "0.0%") & " promotion rate." & UNICHAR(10) &
+"• Hiring funnel: " & FORMAT([Applicants], "#,##0") & " applicants → " & FORMAT([New Hires], "#,##0") & " joined → " & FORMAT([Retained Hires], "#,##0") & " retained (" & FORMAT([Hire to Retain Conversion %], "0.0%") & " conversion)." & UNICHAR(10) &
+"• Total workforce payroll: ₹ " & FORMAT([Payroll Cr Num], "#,##0") & " Cr; training completion " & FORMAT([Training Completion %], "0.0%") & "."

@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1136.6221629171371,
+            "y": 63.870073948774291
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "77777777-7777-4777-8777-777777770001",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 129.74014789754858
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "66666666-6666-4666-8666-666666660001",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.20225510460892,
+            "y": 27.507989809365611
+          },
+          "nodeIndex": "Orders",
+          "nodeLineageTag": "33333333-3333-4333-8333-333333330001",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.410401815456,
+            "y": -50
+          },
+          "nodeIndex": "Product_Catalog",
+          "nodeLineageTag": "44444444-4444-4444-8444-444444440001",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 902.62216291713685,
+            "y": -46.378697769027383
+          },
+          "nodeIndex": "Size_Inventory",
+          "nodeLineageTag": "55555555-5555-4555-8555-555555550001",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

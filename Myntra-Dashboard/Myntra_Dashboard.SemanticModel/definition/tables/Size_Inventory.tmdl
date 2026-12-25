@@ -1,0 +1,48 @@
+table Size_Inventory
+	lineageTag: 55555555-5555-4555-8555-555555550001
+
+	column SKU
+		dataType: string
+		lineageTag: 55555555-5555-4555-8555-555555550002
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Size
+		dataType: string
+		lineageTag: 55555555-5555-4555-8555-555555550003
+		summarizeBy: none
+		sourceColumn: Size
+		sortByColumn: Size_Sort
+
+	column Inventory_Units
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 55555555-5555-4555-8555-555555550004
+		summarizeBy: sum
+		sourceColumn: Inventory_Units
+
+	column Size_Sort
+		dataType: int64
+		isHidden
+		lineageTag: 55555555-5555-4555-8555-555555550005
+		summarizeBy: none
+		sourceColumn: Size_Sort
+
+	partition Size_Inventory = m
+		mode: import
+		source =
+				let
+				    ProdSrc = Csv.Document(File.Contents(DatabasePath & "\myntra_product_catalog.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    ProdHeaders = Table.PromoteHeaders(ProdSrc, [PromoteAllScalars=true]),
+				    SelectSizes = Table.SelectColumns(ProdHeaders, {"SKU", "XS", "S", "M", "L", "XL"}),
+				    Unpivoted = Table.UnpivotOtherColumns(SelectSizes, {"SKU"}, "Size", "Inventory_Units"),
+				    Typed = Table.TransformColumnTypes(Unpivoted, {{"SKU", type text}, {"Size", type text}, {"Inventory_Units", Int64.Type}}),
+				    AddSort = Table.AddColumn(Typed, "Size_Sort", each
+				        if [Size] = "XS" then 1
+				        else if [Size] = "S" then 2
+				        else if [Size] = "M" then 3
+				        else if [Size] = "L" then 4
+				        else 5, Int64.Type)
+				in
+				    AddSort
+

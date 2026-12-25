@@ -1,0 +1,34 @@
+table DimJobLevel
+	lineageTag: a22b8460-ad07-43bd-9a66-9b95aa2a1e5a
+
+	column JobLevelID
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 1d513e46-dfea-4708-b6f0-8dabe16afa55
+		summarizeBy: none
+		sourceColumn: JobLevelID
+
+	column JobLevel
+		dataType: string
+		lineageTag: 1723f455-07bb-4d6b-8c3e-294b8a751d09
+		summarizeBy: none
+		sourceColumn: JobLevel
+		sortByColumn: JobLevelID
+
+	column ShortJobLevel
+		dataType: string
+		lineageTag: 4fd04ceb-f0e1-4576-8691-9f50dbf4367a
+		summarizeBy: none
+		sourceColumn: ShortJobLevel
+		sortByColumn: JobLevelID
+
+	partition DimJobLevel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\DimJobLevel.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"JobLevelID", Int64.Type}, {"JobLevel", type text}, {"ShortJobLevel", type text}})
+				in
+				    Typed

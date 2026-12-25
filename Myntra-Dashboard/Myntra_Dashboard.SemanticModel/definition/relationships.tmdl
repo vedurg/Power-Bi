@@ -1,0 +1,17 @@
+relationship 22222222-2222-4222-8222-222222222201
+	fromColumn: Orders.SKU
+	toColumn: Product_Catalog.SKU
+
+relationship 22222222-2222-4222-8222-222222222202
+	fromColumn: Size_Inventory.SKU
+	toColumn: Product_Catalog.SKU
+
+relationship 22222222-2222-4222-8222-222222222203
+	fromColumn: Orders.Order_Date
+	toColumn: Date_Table.Date
+
+relationship 5de3f763-f289-4046-b94f-98a3a3422b85
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.Delivered_Date
+	toColumn: LocalDateTable_934e9fd4-7774-45ba-97db-ca82acf5546e.Date
+

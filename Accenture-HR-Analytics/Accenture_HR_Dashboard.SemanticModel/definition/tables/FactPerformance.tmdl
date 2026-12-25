@@ -1,0 +1,53 @@
+table FactPerformance
+	lineageTag: 4c87d034-3fe2-4403-8295-e16c7b0b5159
+
+	column EmployeeID
+		dataType: string
+		lineageTag: 7b0c8508-79d4-4c7a-8259-0a4bade1a704
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+	column PerformanceRating
+		dataType: int64
+		formatString: 0
+		lineageTag: 7fc15b5d-0bf3-4357-909c-8437fffa36bc
+		summarizeBy: none
+		sourceColumn: PerformanceRating
+
+	column PromotedFlag
+		dataType: int64
+		formatString: 0
+		lineageTag: 97a276c8-4163-4b4a-9656-e85360d9edf5
+		summarizeBy: sum
+		sourceColumn: PromotedFlag
+
+	column HighPerformerFlag
+		dataType: int64
+		formatString: 0
+		lineageTag: e4f5ac97-3c0f-40a0-9a31-452f76d98cc6
+		summarizeBy: sum
+		sourceColumn: HighPerformerFlag
+
+	column ReviewSequence
+		dataType: int64
+		isHidden
+		lineageTag: 0e04f48e-a83f-419a-ba19-cbc949bf128e
+		summarizeBy: none
+		sourceColumn: ReviewSequence
+
+	column IsLatestReview
+		dataType: int64
+		isHidden
+		lineageTag: 158e8c9f-57d2-48d4-9167-53f198e9de3f
+		summarizeBy: none
+		sourceColumn: IsLatestReview
+
+	partition FactPerformance = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactPerformance.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"EmployeeID", type text}, {"PerformanceRating", Int64.Type}, {"PromotedFlag", Int64.Type}, {"HighPerformerFlag", Int64.Type}, {"ReviewSequence", Int64.Type}, {"IsLatestReview", Int64.Type}})
+				in
+				    Typed

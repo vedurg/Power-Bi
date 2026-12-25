@@ -1,0 +1,98 @@
+table Product_Catalog
+	lineageTag: 44444444-4444-4444-8444-444444440001
+
+	column SKU
+		dataType: string
+		isKey
+		lineageTag: 44444444-4444-4444-8444-444444440002
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Brand_Name
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-444444440003
+		summarizeBy: none
+		sourceColumn: Brand_Name
+
+	column Gender
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-444444440004
+		summarizeBy: none
+		sourceColumn: Gender
+
+	column Category
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-444444440005
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Category_Group
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-444444440006
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+	column Product_Name
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-444444440007
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+	column Base_Price
+		dataType: double
+		formatString: ₹ #,##,##0
+		lineageTag: 44444444-4444-4444-8444-444444440008
+		summarizeBy: average
+		sourceColumn: Base_Price
+
+	column Season
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-444444440009
+		summarizeBy: none
+		sourceColumn: Season
+
+	column Web_Rating
+		dataType: double
+		formatString: 0.0
+		lineageTag: 44444444-4444-4444-8444-444444440010
+		summarizeBy: average
+		sourceColumn: Web_Rating
+
+	column Review_Count
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 44444444-4444-4444-8444-444444440011
+		summarizeBy: sum
+		sourceColumn: Review_Count
+
+	column Total_Stock
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 44444444-4444-4444-8444-444444440012
+		summarizeBy: sum
+		sourceColumn: Total_Stock
+
+	partition Product_Catalog = m
+		mode: import
+		source =
+				let
+				    ProdSrc = Csv.Document(File.Contents(DatabasePath & "\myntra_product_catalog.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    ProdHeaders = Table.PromoteHeaders(ProdSrc, [PromoteAllScalars=true]),
+				    ProdTypes = Table.TransformColumnTypes(ProdHeaders, {
+				        {"SKU", type text}, {"Brand_Name", type text}, {"Gender", type text},
+				        {"Category", type text}, {"Product_Name", type text}, {"Base_Price", type number},
+				        {"XS", Int64.Type}, {"S", Int64.Type}, {"M", Int64.Type}, {"L", Int64.Type}, {"XL", Int64.Type},
+				        {"Season", type text}
+				    }),
+				    WebSrc = Csv.Document(File.Contents(DatabasePath & "\myntra_web_catalog.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    WebHeaders = Table.PromoteHeaders(WebSrc, [PromoteAllScalars=true]),
+				    WebTrim = Table.SelectColumns(WebHeaders, {"SKU", "Web_Rating", "Review_Count"}),
+				    WebTypes = Table.TransformColumnTypes(WebTrim, {{"SKU", type text}, {"Web_Rating", type number}, {"Review_Count", Int64.Type}}),
+				    Merged = Table.NestedJoin(ProdTypes, {"SKU"}, WebTypes, {"SKU"}, "WebData", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Merged, "WebData", {"Web_Rating", "Review_Count"}, {"Web_Rating", "Review_Count"}),
+				    AddTotalStock = Table.AddColumn(Expanded, "Total_Stock", each [XS] + [S] + [M] + [L] + [XL], Int64.Type),
+				    AddCatGroup = Table.AddColumn(AddTotalStock, "Category_Group", each if List.Contains({"Kids Wear", "School Shoes", "Face Wash", "Lipstick"}, [Category]) then [Category] else "Others", type text),
+				    DropRawSizes = Table.RemoveColumns(AddCatGroup, {"XS", "S", "M", "L", "XL"})
+				in
+				    DropRawSizes
+

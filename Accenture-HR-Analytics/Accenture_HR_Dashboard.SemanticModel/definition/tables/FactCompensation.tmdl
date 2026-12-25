@@ -1,0 +1,46 @@
+table FactCompensation
+	lineageTag: 0bf95dda-7329-4c42-a057-21b164ba22c0
+
+	column EmployeeID
+		dataType: string
+		lineageTag: 62274f18-1c83-46cc-b865-4a6b3a1999ec
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+	column BaseSalary
+		dataType: int64
+		formatString: #,##0
+		lineageTag: ccf8cfa5-0e8e-460d-aec3-71cf0a84f371
+		summarizeBy: sum
+		sourceColumn: BaseSalary
+
+	column Bonus
+		dataType: int64
+		formatString: #,##0
+		lineageTag: d643f7ec-7056-4081-827b-c486cda614a1
+		summarizeBy: sum
+		sourceColumn: Bonus
+
+	column VariablePay
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 887afe45-cb3c-46e8-85a7-a182ceffb8aa
+		summarizeBy: sum
+		sourceColumn: VariablePay
+
+	column TotalCompensation
+		dataType: int64
+		formatString: #,##0
+		lineageTag: baa02c13-9c10-4aff-a7df-b6d2f684b013
+		summarizeBy: sum
+		sourceColumn: TotalCompensation
+
+	partition FactCompensation = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactCompensation.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"EmployeeID", type text}, {"BaseSalary", Int64.Type}, {"Bonus", Int64.Type}, {"VariablePay", Int64.Type}, {"TotalCompensation", Int64.Type}})
+				in
+				    Typed

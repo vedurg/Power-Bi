@@ -1,0 +1,50 @@
+table DimLocation
+	lineageTag: eee8e5cf-b5b8-4438-8c05-ae0d6d237f7f
+
+	column LocationID
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: b3213d61-cc2e-4b1d-8ab2-7fe373f474ac
+		summarizeBy: none
+		sourceColumn: LocationID
+
+	column City
+		dataType: string
+		dataCategory: City
+		lineageTag: 546d3ce4-6363-439b-b2de-0b2a542076db
+		summarizeBy: none
+		sourceColumn: City
+
+	column Country
+		dataType: string
+		dataCategory: Country
+		lineageTag: 673c2c7a-ac84-4ec9-869b-9879fdab8208
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Latitude
+		dataType: double
+		formatString: 0.0000
+		dataCategory: Latitude
+		lineageTag: 82884dd1-a0d7-41b2-a998-ffc5d63e4a84
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		formatString: 0.0000
+		dataCategory: Longitude
+		lineageTag: 58e395c0-6561-43b2-bf4a-9e48f11f18a2
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	partition DimLocation = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\DimLocation.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"LocationID", Int64.Type}, {"City", type text}, {"Country", type text}, {"Latitude", type number}, {"Longitude", type number}})
+				in
+				    Typed

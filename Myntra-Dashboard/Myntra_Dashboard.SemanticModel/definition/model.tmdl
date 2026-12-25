@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DatabasePath","Orders","Product_Catalog","Size_Inventory"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Orders
+ref table Product_Catalog
+ref table Size_Inventory
+ref table Date_Table
+ref table _Measures
+ref table DateTableTemplate_afc9e492-df91-4ee3-b782-114f26644f30
+ref table LocalDateTable_934e9fd4-7774-45ba-97db-ca82acf5546e
+
+ref cultureInfo en-US
+
